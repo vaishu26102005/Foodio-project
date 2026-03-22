@@ -1,0 +1,444 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Foodio - Order Confirmed</title>
+    <link rel="stylesheet" href="css/styles.css">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <link rel="stylesheet" href="https://unpkg.com/leaflet-routing-machine@3.2.12/dist/leaflet-routing-machine.css" />
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script src="https://unpkg.com/leaflet-routing-machine@3.2.12/dist/leaflet-routing-machine.js"></script>
+    <style>
+        .tracking-wrapper {
+            padding: 80px 5%;
+            min-height: calc(100vh - 80px);
+            background: radial-gradient(circle at top right, #1a1a2e 0%, #050505 100%) !important;
+            box-sizing: border-box;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .success-header {
+            text-align: center;
+            margin-bottom: 40px;
+            animation: fadeInDown 0.8s ease backwards;
+        }
+
+        .success-icon {
+            font-size: 4rem;
+            background: linear-gradient(135deg, #4CAF50, #81C784);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 15px;
+            animation: cardStagger 0.5s ease backwards;
+        }
+
+        .success-header h2 {
+            font-size: 2.5rem;
+            color: #fff;
+            margin-bottom: 10px;
+            font-weight: 800;
+        }
+
+        .success-header p {
+            color: #94a3b8;
+            font-size: 1.1rem;
+        }
+
+        .tracking-container {
+            width: 100%;
+            max-width: 1000px;
+            display: grid;
+            grid-template-columns: 1.5fr 1fr;
+            gap: 30px;
+            animation: fadeInUp 0.8s ease 0.2s backwards;
+        }
+
+        .map-box {
+            background: var(--card-bg);
+            border: 1px solid var(--glass-border);
+            border-radius: 24px;
+            padding: 20px;
+            backdrop-filter: blur(15px);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.4);
+            height: 500px;
+            position: relative;
+        }
+
+        .map-box iframe {
+            width: 100%;
+            height: 100%;
+            border-radius: 16px;
+            border: none;
+        }
+        
+        .map-overlay-text {
+            position: absolute;
+            top: 40px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(0,0,0,0.7);
+            color: #fff;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-weight: bold;
+            font-size: 0.9rem;
+            backdrop-filter: blur(5px);
+            border: 1px solid var(--primary);
+            box-shadow: var(--radium-glow);
+            z-index: 10;
+        }
+
+        .tracking-details {
+            background: var(--card-bg);
+            border: 1px solid var(--glass-border);
+            border-radius: 24px;
+            padding: 30px;
+            backdrop-filter: blur(15px);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .tracking-details h3 {
+            color: #fff;
+            font-size: 1.5rem;
+            margin-bottom: 25px;
+            border-bottom: 1px solid var(--glass-border);
+            padding-bottom: 15px;
+        }
+
+        .status-timeline {
+            position: relative;
+            padding-left: 30px;
+        }
+
+        .status-timeline::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 11px;
+            height: 100%;
+            width: 2px;
+            background: var(--glass-border);
+        }
+
+        .status-step {
+            position: relative;
+            margin-bottom: 30px;
+        }
+
+        .status-step:last-child {
+            margin-bottom: 0;
+        }
+
+        .step-dot {
+            position: absolute;
+            left: -30px;
+            top: 2px;
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            background: var(--card-bg);
+            border: 2px solid var(--glass-border);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 2;
+        }
+
+        .step-dot.completed {
+            background: var(--primary);
+            border-color: var(--primary);
+            box-shadow: 0 0 10px var(--primary);
+        }
+
+        .step-dot.active {
+            border-color: var(--primary);
+            background: var(--card-bg);
+            animation: pulse 1.5s infinite;
+        }
+
+        @keyframes pulse {
+            0% { box-shadow: 0 0 0 0 rgba(255, 87, 34, 0.4); }
+            70% { box-shadow: 0 0 0 10px rgba(255, 87, 34, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(255, 87, 34, 0); }
+        }
+
+        .step-content h4 {
+            color: #fff;
+            margin: 0 0 5px 0;
+            font-size: 1.1rem;
+        }
+
+        .step-content p {
+            color: #94a3b8;
+            margin: 0;
+            font-size: 0.9rem;
+        }
+
+        .driver-info {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-top: 30px;
+            padding-top: 20px;
+            border-top: 1px solid var(--glass-border);
+        }
+
+        .driver-avatar {
+            font-size: 2.5rem;
+            background: var(--glass);
+            border-radius: 50%;
+            width: 60px;
+            height: 60px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 1px solid var(--glass-border);
+        }
+
+        .driver-details h4 {
+            color: #fff;
+            margin: 0 0 5px 0;
+        }
+        
+        .driver-details p {
+            color: var(--primary);
+            margin: 0;
+            font-weight: 600;
+        }
+
+        @media (max-width: 968px) {
+            .tracking-container {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- NAVBAR -->
+    <nav class="nav">
+        <div class="nav-left">
+            <h1 class="logo" onclick="window.location.href='index.html'">food<span>io</span></h1>
+            <div id="leftProfileContainer"></div>
+        </div>
+
+        <ul class="nav-links" id="navLinks">
+            <!-- Dynamic content will be injected here -->
+        </ul>
+    </nav>
+
+    <div class="tracking-wrapper">
+        <div class="success-header">
+            <div class="success-icon">✔</div>
+            <h2 id="confirmationHeader">Order Confirmed!</h2>
+            <p id="orderStatusText">Your order has been placed successfully.</p>
+        </div>
+
+        <div class="tracking-container">
+            <!-- MAP & LOCATION -->
+            <div class="map-box">
+                <div class="map-overlay-text" id="deliveryAddressText">📍 Delivering to Your Location</div>
+                <div id="map" style="width: 100%; height: 100%; border-radius: 16px; z-index: 1;"></div>
+            </div>
+
+            <!-- TRACKING TIMELINE -->
+            <div class="tracking-details">
+                <h3>Delivery Status</h3>
+                
+                <div class="status-timeline">
+                    <div class="status-step">
+                        <div class="step-dot completed">✓</div>
+                        <div class="step-content">
+                            <h4>Order Accepted</h4>
+                            <p>Restaurant has confirmed your order.</p>
+                        </div>
+                    </div>
+                    
+                    <div class="status-step">
+                        <div class="step-dot active"><div style="width:10px;height:10px;background:var(--primary);border-radius:50%;"></div></div>
+                        <div class="step-content">
+                            <h4>Preparing Food</h4>
+                            <p>Your meal is currently being prepared.</p>
+                        </div>
+                    </div>
+                    
+                    <div class="status-step">
+                        <div class="step-dot"></div>
+                        <div class="step-content">
+                            <h4>Out for Delivery</h4>
+                            <p>Delivery partner is picking up your order.</p>
+                        </div>
+                    </div>
+                    
+                    <div class="status-step">
+                        <div class="step-dot"></div>
+                        <div class="step-content">
+                            <h4>Delivered</h4>
+                            <p>Enjoy your meal!</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- DRIVER INFO -->
+                <div class="driver-info">
+                    <div class="driver-avatar">🛵</div>
+                    <div class="driver-details">
+                        <h4>Ramesh K.</h4>
+                        <p>Delivery Partner • ⭐ 4.8</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const userName = localStorage.getItem('foodio_user');
+            const navLinks = document.getElementById('navLinks');
+            const leftProfile = document.getElementById('leftProfileContainer');
+            
+            navLinks.innerHTML = `
+                <li><a href="index.html">Home</a></li>
+                <li><a href="menu.html">Menu</a></li>
+                <li><a href="cart.html">Cart</a></li>
+            `;
+
+            if (userName) {
+                leftProfile.innerHTML = `
+                    <div class="user-profile-btn">
+                        <div class="avatar-circle">${userName.charAt(0)}</div>
+                        <span class="user-name">${userName}</span>
+                    </div>
+                `;
+                
+                const logoutLi = document.createElement('li');
+                logoutLi.innerHTML = `<a href="javascript:void(0)" onclick="logout()">Logout</a>`;
+                navLinks.appendChild(logoutLi);
+            } else {
+                leftProfile.innerHTML = `<div class="guest-avatar">👤 Guest</div>`;
+                const authLi = document.createElement('li');
+                authLi.style.display = 'flex';
+                authLi.style.gap = '30px';
+                authLi.innerHTML = `
+                    <a href="login.html">Login</a>
+                    <a href="signup.html">Sign Up</a>
+                `;
+                navLinks.appendChild(authLi);
+            }
+        });
+
+        function logout() {
+            localStorage.removeItem('foodio_user');
+            window.location.href = 'login.html';
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            // Retrieve Address
+            const addr = JSON.parse(localStorage.getItem('foodio_address') || 'null');
+            const addrText = document.getElementById('deliveryAddressText');
+            if (addr) {
+                addrText.innerHTML = `📍 Delivering to ${addr.building}, ${addr.street}`;
+                // Clear address after reading it so it doesn't persist to the next order
+                localStorage.removeItem('foodio_address');
+            }
+
+            // Update Text based on Method
+            const urlParams = new URLSearchParams(window.location.search);
+            const method = urlParams.get('method');
+            const statusHeader = document.getElementById('confirmationHeader');
+            const statusText = document.getElementById('orderStatusText');
+            
+            if (method === 'COD') {
+                statusHeader.innerHTML = 'Order Confirmed!';
+                statusText.innerHTML = 'Please keep cash ready for Delivery.';
+            } else if (method) {
+                statusHeader.innerHTML = 'Payment Received!';
+                statusText.innerHTML = `Transaction successful via ${method}. Your order is being prepared.`;
+            }
+
+            // Initialize map with a realistic street view (OpenStreetMap)
+            const map = L.map('map', {
+                zoomControl: true,
+                scrollWheelZoom: true
+            }).setView([12.9492, 80.2543], 15);
+            
+            // Standard OSM layer for realistic neighborhood details (shops, streets, etc.)
+            L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                attribution: '&copy; OpenStreetMap contributors'
+            }).addTo(map);
+
+            // Coordinates: Specifically localized to Neelangarai, Chennai
+            const restaurantCoords = [12.9515, 80.2505]; // Foodio Kitchen near Neelangarai
+            const userCoords = [12.9465, 80.2585];      // User at Chinna Neelangarai area
+
+            // Custom HTML Markers for a premium look
+            const restaurantIcon = L.divIcon({
+                html: '<div style="background: #ff5722; color: white; padding: 10px; border-radius: 50%; border: 2px solid white; box-shadow: 0 0 15px rgba(255,87,34,0.6); font-size: 20px;">🥘</div>',
+                className: '',
+                iconSize: [40, 40],
+                iconAnchor: [20, 20]
+            });
+
+            const userIcon = L.divIcon({
+                html: '<div style="background: white; color: black; padding: 10px; border-radius: 50%; border: 2px solid #ff5722; box-shadow: 0 0 15px rgba(255,87,34,0.3); font-size: 20px;">📍</div>',
+                className: '',
+                iconSize: [40, 40],
+                iconAnchor: [20, 40]
+            });
+            
+            L.marker(restaurantCoords, {icon: restaurantIcon}).addTo(map).bindPopup('<b>Foodio Kitchen</b><br>Preparing your meal!');
+            L.marker(userCoords, {icon: userIcon}).addTo(map).bindPopup(`<b>Your Location</b><br>${addr ? addr.area : 'Chinna Neelangarai'}`).openPopup();
+
+            // Add Nearby Places for Realism
+            const landmarks = [
+                { pos: [12.9500, 80.2550], name: "Neelangarai Bus Stop", icon: "🚏" },
+                { pos: [12.9480, 80.2520], name: "Local Market", icon: "🏪" },
+                { pos: [12.9450, 80.2590], name: "Neelangarai Beach", icon: "🏖️" }
+            ];
+
+            landmarks.forEach(lm => {
+                const lmIcon = L.divIcon({
+                    html: `<div style="background: white; padding: 5px; border-radius: 5px; border: 1px solid #ccc; font-size: 14px; box-shadow: 0 2px 5px rgba(0,0,0,0.1);">${lm.icon} ${lm.name}</div>`,
+                    className: '',
+                    iconSize: [120, 30],
+                    iconAnchor: [60, 15]
+                });
+                L.marker(lm.pos, { icon: lmIcon, interactive: false }).addTo(map);
+            });
+
+            // Setup Routing between Restaurant and User
+            L.Routing.control({
+                waypoints: [
+                    L.latLng(restaurantCoords[0], restaurantCoords[1]),
+                    L.latLng(userCoords[0], userCoords[1])
+                ],
+                routeWhileDragging: false,
+                addWaypoints: false,
+                show: false, // Don't show text directions
+                createMarker: function() { return null; }, // We already added custom markers
+                lineOptions: {
+                    styles: [
+                        {color: '#ff5722', opacity: 0.15, weight: 12}, // Outer glow
+                        {color: '#ff5722', opacity: 0.8, weight: 6}    // Main line
+                    ]
+                }
+            }).addTo(map);
+
+            // Fit map to show both markers
+            const group = new L.featureGroup([
+                L.marker(restaurantCoords),
+                L.marker(userCoords)
+            ]);
+            map.fitBounds(group.getBounds().pad(0.2));
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,1224 @@
+{% load static %}
+{% url 'home' as home_url %}
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Foodio Menu</title>
+    <link rel="stylesheet" href="{% static 'css/styles.css' %}">
+</head>
+
+<body onclick="createClickEffect(event)">
+
+    <!-- NAVBAR -->
+    <nav class="nav">
+        <h1 class="logo" onclick="window.location.href='{{ home_url }}'">food<span>io</span></h1>
+
+        <ul class="nav-links">
+            <li><a href="{% url 'home' %}">Home</a></li>
+            <li><a href="{% url 'menu' %}" style="color: var(--primary);">Menu</a></li>
+            {% if user.is_authenticated %}
+            <li><a href="{% url 'order' %}">Cart</a></li>
+            <li><a href="{% url 'logout' %}">Logout</a></li>
+            {% else %}
+            <li><a href="{% url 'login' %}">Login</a></li>
+            <li><a href="{% url 'signup' %}">Signup</a></li>
+            {% endif %}
+        </ul>
+    </nav>
+
+    <style>
+        :root {
+            --primary: #ff5722;
+            --primary-glow: #ff7043;
+            --secondary: #0f172a;
+            --glass: rgba(255, 255, 255, 0.05);
+            --glass-border: rgba(255, 255, 255, 0.1);
+            --radium-glow: 0 0 20px rgba(255, 87, 34, 0.3);
+            --card-bg: rgba(30, 30, 30, 0.6);
+        }
+
+        body {
+            background: #050505 !important;
+            color: #f8fafc !important;
+            margin: 0;
+            font-family: 'Outfit', sans-serif;
+            overflow-x: hidden;
+        }
+
+        .menu-container {
+            background: radial-gradient(circle at top right, #1a1a2e 0%, #050505 100%) !important;
+            min-height: 100vh;
+            padding-bottom: 80px;
+        }
+
+        .menu-header {
+            padding: 80px 5% 40px;
+            text-align: left;
+            animation: fadeInDown 1s ease;
+        }
+
+        .menu-header h3 {
+            color: #fff;
+            font-size: 3rem;
+            font-weight: 800;
+            margin-bottom: 15px;
+            letter-spacing: -1px;
+            background: linear-gradient(45deg, #fff, #ff5722);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .menu-header p {
+            color: #94a3b8;
+            font-size: 1.2rem;
+            max-width: 600px;
+            opacity: 0.8;
+        }
+
+        /* FILTERS */
+        .filter-container {
+            display: flex;
+            justify-content: flex-start;
+            gap: 15px;
+            margin-bottom: 60px;
+            flex-wrap: wrap;
+            padding: 0 5%;
+            animation: fadeInUp 1s ease 0.2s backwards;
+            box-sizing: border-box;
+            width: 100%;
+        }
+
+        .filter-btn {
+            background: var(--glass);
+            border: 1px solid var(--glass-border);
+            color: #94a3b8;
+            padding: 12px 28px;
+            border-radius: 50px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            backdrop-filter: blur(10px);
+        }
+
+        .filter-btn:hover {
+            border-color: var(--primary);
+            color: white;
+            transform: translateY(-2px);
+            box-shadow: var(--radium-glow);
+        }
+
+        .filter-btn.active {
+            background: var(--primary);
+            color: white;
+            border-color: var(--primary);
+            box-shadow: 0 8px 25px rgba(255, 87, 34, 0.5);
+        }
+
+        /* PREMIUM VERTICAL GRID */
+        .menu-list {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 25px;
+            width: 100%;
+            max-width: 1440px;
+            padding: 0 5%;
+            box-sizing: border-box;
+        }
+
+        .food-card {
+            display: flex;
+            flex-direction: column;
+            background: var(--card-bg);
+            border: 1px solid var(--glass-border);
+            border-radius: 24px;
+            overflow: hidden;
+            transition: all 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+            backdrop-filter: blur(15px);
+            height: 380px;
+            position: relative;
+            animation: cardStagger 0.6s ease backwards;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        .food-card:hover {
+            transform: translateY(-12px) scale(1.02);
+            border-color: var(--primary);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.6), var(--radium-glow);
+        }
+
+        .card-img {
+            width: 100%;
+            height: 180px;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .card-img img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.8s ease;
+        }
+
+        .food-card:hover .card-img img {
+            transform: scale(1.15);
+        }
+
+        .card-img::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: 50%;
+            background: linear-gradient(to top, var(--card-bg), transparent);
+        }
+
+        .card-info {
+            flex: 1;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        .card-info h3 {
+            font-size: 1.2rem;
+            font-weight: 700;
+            color: #fff;
+            margin: 0 0 10px 0;
+            line-height: 1.3;
+        }
+
+        .price-rating {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .price {
+            font-size: 1.4rem;
+            font-weight: 800;
+            color: var(--primary);
+            margin: 0;
+        }
+
+        .rating {
+            color: #fbbf24;
+            font-size: 0.85rem;
+            background: rgba(251, 191, 36, 0.1);
+            padding: 4px 10px;
+            border-radius: 20px;
+        }
+
+        .order-btn {
+            background: linear-gradient(45deg, var(--primary), var(--primary-glow));
+            color: white;
+            border: none;
+            padding: 14px;
+            border-radius: 12px;
+            font-size: 0.95rem;
+            font-weight: 700;
+            cursor: pointer;
+            width: 100%;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .order-btn:hover {
+            letter-spacing: 0.5px;
+            filter: brightness(1.1);
+            box-shadow: 0 5px 15px rgba(255, 87, 34, 0.4);
+        }
+
+        /* ANIMATIONS */
+        @keyframes fadeInDown {
+            from {
+                opacity: 0;
+                transform: translateY(-30px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes cardStagger {
+            from {
+                opacity: 0;
+                transform: scale(0.9) translateY(30px);
+            }
+
+            to {
+                opacity: 1;
+                transform: scale(1) translateY(0);
+            }
+        }
+
+        .category-header {
+            grid-column: 1 / -1;
+            padding: 40px 0 20px;
+            margin-top: 20px;
+            border-bottom: 2px solid var(--primary);
+            color: white;
+            font-size: 2rem;
+            font-weight: 800;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            animation: fadeInUp 0.8s ease backwards;
+            width: 100%;
+            box-sizing: border-box;
+        }
+
+        .category-header span {
+            color: var(--primary);
+            font-size: 2.5rem;
+        }
+
+        .cart-bar {
+            position: fixed;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%) translateY(100px);
+            width: 90%;
+            max-width: 600px;
+            background: rgba(255, 87, 34, 0.95);
+            backdrop-filter: blur(20px);
+            padding: 18px 30px;
+            border-radius: 24px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 15px 40px rgba(255, 87, 34, 0.4);
+            z-index: 1000;
+            transition: all 0.6s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            cursor: pointer;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .cart-bar.visible {
+            transform: translateX(-50%) translateY(0);
+        }
+
+        .cart-bar:hover {
+            transform: translateX(-50%) translateY(-5px);
+            filter: brightness(1.1);
+        }
+
+        .cart-bar-info {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            color: white;
+        }
+
+        .cart-bar-count {
+            background: white;
+            color: var(--primary);
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 800;
+            font-size: 0.9rem;
+        }
+
+        .cart-bar-btn {
+            background: white;
+            color: var(--primary);
+            padding: 10px 20px;
+            border-radius: 12px;
+            font-weight: 800;
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        @media (max-width: 1400px) {
+            .menu-list {
+                grid-template-columns: repeat(4, 1fr);
+            }
+        }
+
+        @media (max-width: 1100px) {
+            .menu-list {
+                grid-template-columns: repeat(3, 1fr);
+            }
+        }
+
+        @media (max-width: 768px) {
+            .menu-list {
+                grid-template-columns: repeat(2, 1fr);
+                gap: 15px;
+            }
+
+            .food-card {
+                height: 350px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .menu-list {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+
+    <div class="menu-container">
+        <div class="menu-header">
+            <h3>Taste the Extraordinary</h3>
+            <p>From delectable biryanis to classic street food, discover a world of flavors crafted for you.</p>
+        </div>
+
+        <!-- CATEGORY FILTERS -->
+        <div class="filter-container">
+            <button class="filter-btn active" onclick="filterMenu(event, 'all')">All Dishes</button>
+            <button class="filter-btn" onclick="filterMenu(event, 'fast-food')">Fast Food</button>
+            <button class="filter-btn" onclick="filterMenu(event, 'chat')">Chat Items</button>
+            <button class="filter-btn" onclick="filterMenu(event, 'drinks')">Drinks</button>
+        </div>
+
+        <div class="menu-list" id="menuGrid">
+            <!-- FAST FOOD SECTION -->
+            <div class="category-header" data-category="fast-food"><span>🥘</span> Fast Food</div>
+
+            <div class="food-card" data-category="fast-food">
+                <div class="card-img"><img
+                        src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTm4iTIBfuTxEM2YZorh8QirKp9j011WtKPDGVuvt99BsgCF1bukFsmy9EEp6ujuLZXjf01wgm6y1Vxb2xjdaK1IbMJg5P4vwPtC9Qmfz7cfQ&s=10"
+                        alt="Chilli Chicken"></div>
+                <div class="card-info">
+                    <h3>Chilli Chicken</h3>
+                    <div class="price-rating">
+                        <p class="price">₹160</p>
+                        <div class="rating">⭐⭐⭐⭐⭐</div>
+                    </div>
+                    <button class="order-btn" onclick="addToCart(event, 'Chilli Chicken', 160)">
+                        <span>➕</span> Add to Cart
+                    </button>
+                </div>
+            </div>
+            <div class="food-card" data-category="fast-food">
+                <div class="card-img"><img
+                        src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRZU-l_KeGJY-oXRPM9NJIMbXnr0RZA3YnQ3bCNJ3lB0bssCtC20tfmxgw97yNEBpMXCLXCQ_BiCxzzMMSO_61YvFsCJiLaEaum3W5kHsUVXA&s=10"
+                        alt="Chicken Biryani"></div>
+                <div class="card-info">
+                    <h3>Chicken Biryani</h3>
+                    <div class="price-rating">
+                        <p class="price">₹180</p>
+                        <div class="rating">⭐⭐⭐⭐☆</div>
+                    </div>
+                    <button class="order-btn" onclick="addToCart(event, 'Chicken Biryani', 180)">
+                        <span>➕</span> Add to Cart
+                    </button>
+                </div>
+            </div>
+            <div class="food-card" data-category="fast-food">
+                <div class="card-img"><img
+                        src="data:image/jpeg;base64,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"
+                        alt="Mutton Biryani"></div>
+                <div class="card-info">
+                    <h3>Mutton Biryani</h3>
+                    <div class="price-rating">
+                        <p class="price">₹240</p>
+                        <div class="rating">⭐⭐⭐⭐☆</div>
+                    </div><button class="order-btn" onclick="addToCart(event, 'Mutton Biryani', 240)"><span>➕</span> Add
+                        to Cart</button>
+                </div>
+            </div>
+            <div class="food-card" data-category="fast-food">
+                <div class="card-img"><img
+                        src="https://www.thehosteller.com/_next/image/?url=https%3A%2F%2Fstatic.thehosteller.com%2Fhostel%2Fimages%2Fimage.jpg%2Fimage-1744199226259.jpg&w=3840&q=75"
+                        alt="Hyderabadi Biryani"></div>
+                <div class="card-info">
+                    <h3>Hyderabadi Biryani</h3>
+                    <div class="price-rating">
+                        <p class="price">₹220</p>
+                        <div class="rating">⭐⭐⭐⭐☆</div>
+                    </div><button class="order-btn" onclick="addToCart(event, 'Hyderabadi Biryani', 220)"><span>➕</span>
+                        Add to Cart</button>
+                </div>
+            </div>
+            <div class="food-card" data-category="fast-food">
+                <div class="card-img"><img
+                        src="https://yellowchilis.com/wp-content/uploads/2020/12/ambur-special-chicken-biryani-star-biryani-1.jpg"
+                        alt="Ambur Biryani"></div>
+                <div class="card-info">
+                    <h3>Ambur Biryani</h3>
+                    <div class="price-rating">
+                        <p class="price">₹210</p>
+                        <div class="rating">⭐⭐⭐⭐☆</div>
+                    </div><button class="order-btn" onclick="addToCart(event, 'Ambur Biryani', 210)"><span>➕</span> Add
+                        to Cart</button>
+                </div>
+            </div>
+            <div class="food-card" data-category="fast-food">
+                <div class="card-img"><img
+                        src="https://milletrevivalproject.in/wp-content/uploads/2025/01/20240522_222006-scaled-e1737992298149.jpg"
+                        alt="Thalappakatti Biryani"></div>
+                <div class="card-info">
+                    <h3>Thalappakatti Biryani</h3>
+                    <div class="price-rating">
+                        <p class="price">₹230</p>
+                        <div class="rating">⭐⭐⭐⭐⭐</div>
+                    </div><button class="order-btn"
+                        onclick="addToCart(event, 'Thalappakatti Biryani', 230)"><span>➕</span> Add to Cart</button>
+                </div>
+            </div>
+            <div class="food-card" data-category="fast-food">
+                <div class="card-img"><img
+                        src="https://thumbs.dreamstime.com/b/vegetable-biryani-biriani-beriani-set-rice-based-foods-made-spices-rice-usually-basmati-meat-fish-eggs-80097710.jpg"
+                        alt="Special Veg Biryani"></div>
+                <div class="card-info">
+                    <h3>Special Veg Biryani</h3>
+                    <div class="price-rating">
+                        <p class="price">₹160</p>
+                        <div class="rating">⭐⭐⭐⭐☆</div>
+                    </div><button class="order-btn"
+                        onclick="addToCart(event, 'Special Veg Biryani', 160)"><span>➕</span> Add to Cart</button>
+                </div>
+            </div>
+            <div class="food-card" data-category="fast-food">
+                <div class="card-img"><img
+                        src="https://www.indianhealthyrecipes.com/wp-content/uploads/2020/02/instant-pot-egg-biryani-500x500.jpg"
+                        alt="Egg Biryani"></div>
+                <div class="card-info">
+                    <h3>Egg Biryani</h3>
+                    <div class="price-rating">
+                        <p class="price">₹140</p>
+                        <div class="rating">⭐⭐⭐⭐☆</div>
+                    </div><button class="order-btn" onclick="addToCart(event, 'Egg Biryani', 140)"><span>➕</span> Add to
+                        Cart</button>
+                </div>
+            </div>
+            <div class="food-card" data-category="fast-food">
+                <div class="card-img"><img
+                        src="https://t3.ftcdn.net/jpg/12/01/85/96/360_F_1201859641_7YGp6cKX1e9PVCbElNqtEK2VLAguJdtm.jpg"
+                        alt="Paneer Biryani"></div>
+                <div class="card-info">
+                    <h3>Paneer Biryani</h3>
+                    <div class="price-rating">
+                        <p class="price">₹190</p>
+                        <div class="rating">⭐⭐⭐⭐⭐</div>
+                    </div><button class="order-btn" onclick="addToCart(event, 'Paneer Biryani', 190)"><span>➕</span> Add
+                        to Cart</button>
+                </div>
+            </div>
+            <div class="food-card" data-category="fast-food">
+                <div class="card-img"><img src="https://i.pinimg.com/736x/b8/0b/ef/b80bef4880ab2f36be6098e75ea51e0f.jpg"
+                        alt="Prawns Biryani"></div>
+                <div class="card-info">
+                    <h3>Prawns Biryani</h3>
+                    <div class="price-rating">
+                        <p class="price">₹280</p>
+                        <div class="rating">⭐⭐⭐⭐☆</div>
+                    </div><button class="order-btn" onclick="addToCart(event, 'Prawns Biryani', 280)"><span>➕</span> Add
+                        to Cart</button>
+                </div>
+            </div>
+            <div class="food-card" data-category="fast-food">
+                <div class="card-img"><img
+                        src="https://thumbs.dreamstime.com/b/delicious-spicy-chicken-fried-rice-homemade-cast-iron-wok-94297571.jpg"
+                        alt="Fried rice"></div>
+                <div class="card-info">
+                    <h3>Fried Rice</h3>
+                    <div class="price-rating">
+                        <p class="price">₹260</p>
+                        <div class="rating">⭐⭐⭐⭐☆</div>
+                    </div><button class="order-btn" onclick="addToCart(event, 'Fried Rice', 260)"><span>➕</span> Add
+                        to Cart</button>
+                </div>
+            </div>
+            <div class="food-card" data-category="fast-food">
+                <div class="card-img"><img
+                        src="https://www.shutterstock.com/shutterstock/photos/2025482420/display_1500/stock-photo-fish-biryani-spicy-and-delicious-malabar-biryani-or-hydrabadi-biryani-dum-biriyani-pulao-basmati-2025482420.jpg"
+                        alt="Fish Biryani"></div>
+                <div class="card-info">
+                    <h3>Fish Biryani</h3>
+                    <div class="price-rating">
+                        <p class="price">₹260</p>
+                        <div class="rating">⭐⭐⭐⭐☆</div>
+                    </div><button class="order-btn" onclick="addToCart(event, 'Fish Biryani', 260)"><span>➕</span> Add
+                        to Cart</button>
+                </div>
+            </div>
+            <div class="food-card" data-category="fast-food">
+                <div class="card-img"><img
+                        src="https://i.ytimg.com/vi/vPMmgQL6YiE/hq720.jpg?sqp=-oaymwEhCK4FEIIDSFryq4qpAxMIARUAAAAAGAElAADIQj0AgKJD&rs=AOn4CLAGduvXvs9wDIFyk1COeNFNtGQTog"
+                        alt="Chilli Beef"></div>
+                <div class="card-info">
+                    <h3>Chilli Beef </h3>
+                    <div class="price-rating">
+                        <p class="price">₹260</p>
+                        <div class="rating">⭐⭐⭐⭐☆</div>
+                    </div><button class="order-btn" onclick="addToCart(event, 'Chilli Beef', 260)"><span>➕</span> Add
+                        to Cart</button>
+                </div>
+            </div>
+            <div class="food-card" data-category="fast-food">
+                <div class="card-img"><img
+                        src="https://images.unsplash.com/photo-1527477396000-e27163b481c2?q=80&w=1000"
+                        alt="Chicken Wings"></div>
+                <div class="card-info">
+                    <h3>Chicken Wings</h3>
+                    <div class="price-rating">
+                        <p class="price">₹220</p>
+                        <div class="rating">⭐⭐⭐⭐☆</div>
+                    </div><button class="order-btn" onclick="addToCart(event, 'Chicken Wings', 220)"><span>➕</span> Add
+                        to Cart</button>
+                </div>
+            </div>
+            <div class="food-card" data-category="fast-food">
+                <div class="card-img"><img
+                        src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSJSTFk6lnhBZh05OqwHyuyjjzhrL6321XVUw&s"
+                        alt="Manchurian"></div>
+                <div class="card-info">
+                    <h3>Manchurian</h3>
+                    <div class="price-rating">
+                        <p class="price">₹150</p>
+                        <div class="rating">⭐⭐⭐⭐☆</div>
+                    </div><button class="order-btn" onclick="addToCart(event, 'Manchurian', 150)"><span>➕</span> Add
+                        to
+                        Cart</button>
+                </div>
+            </div>
+
+            <!-- CHAT ITEMS SECTION -->
+            <div class="category-header" data-category="chat"><span>🍢</span> Chat Items</div>
+
+            <div class="food-card" data-category="chat">
+                <div class="card-img"><img
+                        src="https://t3.ftcdn.net/jpg/00/94/92/10/360_F_94921053_Lc06uabhNtMNSKq6H5gBhZVDoI6nKjXW.jpg"
+                        alt="Classic Burger"></div>
+                <div class="card-info">
+                    <h3>Classic Burger</h3>
+                    <div class="price-rating">
+                        <p class="price">₹120</p>
+                        <div class="rating">⭐⭐⭐⭐☆</div>
+                    </div><button class="order-btn" onclick="addToCart(event, 'Classic Burger', 120)"><span>➕</span>
+                        Add
+                        to Cart</button>
+                </div>
+            </div>
+            <div class="food-card" data-category="chat">
+                <div class="card-img"><img
+                        src="https://images.unsplash.com/photo-1513104890138-7c749659a591?q=80&w=1000"
+                        alt="Cheese Pizza"></div>
+                <div class="card-info">
+                    <h3>Cheese Pizza</h3>
+                    <div class="price-rating">
+                        <p class="price">₹250</p>
+                        <div class="rating">⭐⭐⭐⭐⭐</div>
+                    </div><button class="order-btn" onclick="addToCart(event, 'Cheese Pizza', 250)"><span>➕</span>
+                        Add
+                        to Cart</button>
+                </div>
+            </div>
+            <div class="food-card" data-category="chat">
+                <div class="card-img"><img
+                        src="https://www.indianhealthyrecipes.com/wp-content/uploads/2024/04/white-sauce-pasta-500x500.jpg"
+                        alt="White Pasta"></div>
+                <div class="card-info">
+                    <h3>White Pasta</h3>
+                    <div class="price-rating">
+                        <p class="price">₹200</p>
+                        <div class="rating">⭐⭐⭐⭐☆</div>
+                    </div><button class="order-btn" onclick="addToCart(event, 'White Pasta', 200)"><span>➕</span>
+                        Add to
+                        Cart</button>
+                </div>
+            </div>
+            <div class="food-card" data-category="chat">
+                <div class="card-img"><img
+                        src="https://images.unsplash.com/photo-1528735602780-2552fd46c7af?q=80&w=1000"
+                        alt="Grilled Sandwich"></div>
+                <div class="card-info">
+                    <h3>Grilled Sandwich</h3>
+                    <div class="price-rating">
+                        <p class="price">₹90</p>
+                        <div class="rating">⭐⭐⭐⭐☆</div>
+                    </div><button class="order-btn" onclick="addToCart(event, 'Grilled Sandwich', 90)"><span>➕</span>
+                        Add to Cart</button>
+                </div>
+            </div>
+            <div class="food-card" data-category="chat">
+                <div class="card-img"><img
+                        src="https://images.unsplash.com/photo-1630384060421-cb20d0e0649d?q=80&w=1000"
+                        alt="French Fries"></div>
+                <div class="card-info">
+                    <h3>French Fries</h3>
+                    <div class="price-rating">
+                        <p class="price">₹80</p>
+                        <div class="rating">⭐⭐⭐☆☆</div>
+                    </div><button class="order-btn" onclick="addToCart(event, 'French Fries', 80)"><span>➕</span>
+                        Add to
+                        Cart</button>
+                </div>
+            </div>
+            <div class="food-card" data-category="chat">
+                <div class="card-img"><img
+                        src="https://media.istockphoto.com/id/537703317/photo/chicken-nuggets-with-ketchup.jpg?s=612x612&w=0&k=20&c=ywQQ8RIeD2oRbyQrG6JQBLbo1laVEzXKU1ecbgjgXJo="
+                        alt="Chicken Nuggets"></div>
+                <div class="card-info">
+                    <h3>Chicken Nuggets</h3>
+                    <div class="price-rating">
+                        <p class="price">₹150</p>
+                        <div class="rating">⭐⭐⭐⭐☆</div>
+                    </div><button class="order-btn" onclick="addToCart(event, 'Chicken Nuggets', 150)"><span>➕</span>
+                        Add to Cart</button>
+                </div>
+            </div>
+            <div class="food-card" data-category="chat">
+                <div class="card-img"><img
+                        src="https://d1mxd7n691o8sz.cloudfront.net/static/recipe/recipe/2023-12/Vegetable-Spring-Rolls-2-1-906001560ca545c8bc72baf473f230b4_thumbnail_170.jpeg"
+                        alt="Spring Rolls"></div>
+                <div class="card-info">
+                    <h3>Spring Rolls</h3>
+                    <div class="price-rating">
+                        <p class="price">₹100</p>
+                        <div class="rating">⭐⭐⭐⭐☆</div>
+                    </div><button class="order-btn" onclick="addToCart(event, 'Spring Rolls', 100)"><span>➕</span>
+                        Add
+                        to Cart</button>
+                </div>
+            </div>
+            <div class="food-card" data-category="chat">
+                <div class="card-img"><img
+                        src="https://media.istockphoto.com/id/547046390/photo/garlic-bread.jpg?s=612x612&w=0&k=20&c=oArNgkbjjPKlToDnBhL7xNwU4_eJLPTaLbAlIuunHDY="
+                        alt="Garlic Bread"></div>
+                <div class="card-info">
+                    <h3>Garlic Bread</h3>
+                    <div class="price-rating">
+                        <p class="price">₹120</p>
+                        <div class="rating">⭐⭐⭐⭐☆</div>
+                    </div><button class="order-btn" onclick="addToCart(event, 'Garlic Bread', 120)"><span>➕</span>
+                        Add
+                        to Cart</button>
+                </div>
+            </div>
+            <div class="food-card" data-category="chat">
+                <div class="card-img"><img
+                        src="https://cdn1.foodviva.com/static-content/food-images/snacks-recipes/veg-momos/veg-momos.jpg"
+                        alt="Veg Momos"></div>
+                <div class="card-info">
+                    <h3>Veg Momos</h3>
+                    <div class="price-rating">
+                        <p class="price">₹110</p>
+                        <div class="rating">⭐⭐⭐⭐⭐</div>
+                    </div><button class="order-btn" onclick="addToCart(event, 'Veg Momos', 110)"><span>➕</span> Add
+                        to
+                        Cart</button>
+                </div>
+            </div>
+            <div class="food-card" data-category="chat">
+                <div class="card-img"><img
+                        src="https://www.cookclickndevour.com/wp-content/uploads/2018/09/veg-nuggets-recipe-500x500.jpg"
+                        alt="veg Nuggets"></div>
+                <div class="card-info">
+                    <h3>Veg Nuggets</h3>
+                    <div class="price-rating">
+                        <p class="price">₹130</p>
+                        <div class="rating">⭐⭐⭐⭐☆</div>
+                    </div><button class="order-btn" onclick="addToCart(event, 'Veg Nuggets', 130)"><span>➕</span>
+                        Add to
+                        Cart</button>
+                </div>
+            </div>
+            <div class="food-card" data-category="chat">
+                <div class="card-img"><img
+                        src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcS1K7te9_fyDZUdBUoPNzXq1JIRyupsrGk27A&s"
+                        alt="Veg Puffs"></div>
+                <div class="card-info">
+                    <h3>Veg Puffs</h3>
+                    <div class="price-rating">
+                        <p class="price">₹30</p>
+                        <div class="rating">⭐⭐⭐⭐☆</div>
+                    </div>
+                    <button class="order-btn" onclick="addToCart(event, 'Veg Puffs', 30)">
+                        <span>➕</span> Add to Cart
+                    </button>
+                </div>
+            </div>
+            <div class="food-card" data-category="chat">
+                <div class="card-img"><img src="https://images.unsplash.com/photo-1551024601-bec78aea704b?q=80&w=1000"
+                        alt="Chocolate Donut"></div>
+                <div class="card-info">
+                    <h3>Chocolate Donut</h3>
+                    <div class="price-rating">
+                        <p class="price">₹70</p>
+                        <div class="rating">⭐⭐⭐⭐⭐</div>
+                    </div><button class="order-btn" onclick="addToCart(event, 'Donut', 70)"><span>➕</span> Add to
+                        Cart</button>
+                </div>
+            </div>
+            <div class="food-card" data-category="chat">
+                <div class="card-img"><img
+                        src="https://images.unsplash.com/photo-1512621776951-a57141f2eefd?q=80&w=1000"
+                        alt="Healthy Salad"></div>
+                <div class="card-info">
+                    <h3>Healthy Salad</h3>
+                    <div class="price-rating">
+                        <p class="price">₹150</p>
+                        <div class="rating">⭐⭐⭐⭐⭐</div>
+                    </div><button class="order-btn" onclick="addToCart(event, 'Healthy Salad', 150)"><span>➕</span>
+                        Add
+                        to Cart</button>
+                </div>
+            </div>
+            <div class="food-card" data-category="chat">
+                <div class="card-img"><img
+                        src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQQ3P0K6119zVpNeSV4zyljzAExe6fJ9SmVHQ&s"
+                        alt="Paneer Roll"></div>
+                <div class="card-info">
+                    <h3>Paneer Roll</h3>
+                    <div class="price-rating">
+                        <p class="price">₹210</p>
+                        <div class="rating">⭐⭐⭐⭐⭐</div>
+                    </div><button class="order-btn" onclick="addToCart(event, 'Paneer Roll', 210)"><span>➕</span>
+                        Add
+                        to Cart</button>
+                </div>
+            </div>
+
+            <div class="food-card" data-category="chat">
+                <div class="card-img"><img
+                        src="https://images.unsplash.com/photo-1601050690597-df0568f70950?q=80&w=1000" alt="Samosa">
+                </div>
+                <div class="card-info">
+                    <h3>Samosa</h3>
+                    <div class="price-rating">
+                        <p class="price">₹40</p>
+                        <div class="rating">⭐⭐⭐⭐☆</div>
+                    </div><button class="order-btn" onclick="addToCart(event, 'Samosa', 40)"><span>➕</span> Add to
+                        Cart</button>
+                </div>
+            </div>
+            <div class="food-card" data-category="chat">
+                <div class="card-img"><img
+                        src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQoJvbry36lSVel20cDd7XxlxMplsByrs8lNw&s"
+                        alt="dahi vada"></div>
+                <div class="card-info">
+                    <h3>Dahi Vada</h3>
+                    <div class="price-rating">
+                        <p class="price">₹60</p>
+                        <div class="rating">⭐⭐⭐⭐⭐</div>
+                    </div><button class="order-btn" onclick="addToCart(event, 'Dahi Vada', 60)"><span>➕</span> Add
+                        to
+                        Cart</button>
+                </div>
+            </div>
+            <div class="food-card" data-category="chat">
+                <div class="card-img"><img src="https://ministryofcurry.com/wp-content/uploads/2024/06/vada-pav-15.jpg"
+                        alt="Vada Pav">
+                </div>
+                <div class="card-info">
+                    <h3>Vada Pav</h3>
+                    <div class="price-rating">
+                        <p class="price">₹40</p>
+                        <div class="rating">⭐⭐⭐⭐⭐</div>
+                    </div><button class="order-btn" onclick="addToCart(event, 'Vada Pav', 40)"><span>➕</span> Add to
+                        Cart</button>
+                </div>
+            </div>
+            <div class="food-card" data-category="chat">
+                <div class="card-img"><img
+                        src="https://images.unsplash.com/photo-1606491956689-2ea866880c84?q=80&w=1000" alt="Pav Bhaji">
+                </div>
+                <div class="card-info">
+                    <h3>Pav Bhaji</h3>
+                    <div class="price-rating">
+                        <p class="price">₹130</p>
+                        <div class="rating">⭐⭐⭐⭐⭐</div>
+                    </div><button class="order-btn" onclick="addToCart(event, 'Pav Bhaji', 130)"><span>➕</span> Add
+                        to
+                        Cart</button>
+                </div>
+            </div>
+            <div class="food-card" data-category="chat">
+                <div class="card-img"><img
+                        src="https://png.pngtree.com/png-clipart/20250128/original/pngtree-indian-street-food-pani-puri-golgappa-round-hd-image-png-image_20349512.png"
+                        alt="Pani Puri"></div>
+                <div class="card-info">
+                    <h3>Pani Puri</h3>
+                    <div class="price-rating">
+                        <p class="price">₹60</p>
+                        <div class="rating">⭐⭐⭐⭐⭐</div>
+                    </div><button class="order-btn" onclick="addToCart(event, 'Pani Puri', 60)"><span>➕</span> Add
+                        to
+                        Cart</button>
+                </div>
+            </div>
+            <div class="food-card" data-category="chat">
+                <div class="card-img"><img
+                        src="https://www.indianveggiedelight.com/wp-content/uploads/2017/03/bhel-puri-featured.jpg"
+                        alt="bhel puri"></div>
+                <div class="card-info">
+                    <h3>Bhel Puri</h3>
+                    <div class="price-rating">
+                        <p class="price">₹70</p>
+                        <div class="rating">⭐⭐⭐⭐☆</div>
+                    </div><button class="order-btn" onclick="addToCart(event, 'Bhel Puri', 70)"><span>➕</span> Add
+                        to
+                        Cart</button>
+                </div>
+            </div>
+            <div class="food-card" data-category="chat">
+                <div class="card-img"><img
+                        src="https://www.sharmispassions.com/wp-content/uploads/2014/05/aloo-tikki-recipe5.jpg"
+                        alt="Aloo Tikki">
+                </div>
+                <div class="card-info">
+                    <h3>Aloo Tikki</h3>
+                    <div class="price-rating">
+                        <p class="price">₹50</p>
+                        <div class="rating">⭐⭐⭐⭐☆</div>
+                    </div><button class="order-btn" onclick="addToCart(event, 'Aloo Tikki', 50)"><span>➕</span> Add
+                        to
+                        Cart</button>
+                </div>
+            </div>
+            <div class="food-card" data-category="chat">
+                <div class="card-img"><img
+                        src="https://cdn.prod.website-files.com/64931d2aee18510b47f4bb1f/6849f26f866d1069ac01b3af_Papdi-Recipe-Papdi-Chaat-Recipe-Cover-Image.jpg"
+                        alt="Papdi Chaat"></div>
+                <div class="card-info">
+                    <h3>Papdi Chaat</h3>
+                    <div class="price-rating">
+                        <p class="price">₹80</p>
+                        <div class="rating">⭐⭐⭐⭐☆</div>
+                    </div><button class="order-btn" onclick="addToCart(event, 'Papdi Chaat', 80)"><span>➕</span> Add
+                        to
+                        Cart</button>
+                </div>
+            </div>
+            <div class="food-card" data-category="chat">
+                <div class="card-img"><img
+                        src="https://cdn3.foodviva.com/static-content/food-images/snacks-recipes/dahi-puri/dahi-puri.jpg"
+                        alt="Dahi Puri"></div>
+                <div class="card-info">
+                    <h3>Dahi Puri</h3>
+                    <div class="price-rating">
+                        <p class="price">₹70</p>
+                        <div class="rating">⭐⭐⭐⭐⭐</div>
+                    </div><button class="order-btn" onclick="addToCart(event, 'Dahi Puri', 70)"><span>➕</span> Add
+                        to
+                        Cart</button>
+                </div>
+            </div>
+            <div class="food-card" data-category="chat">
+                <div class="card-img"><img
+                        src="https://www.spiceupthecurry.com/wp-content/uploads/2015/05/sev-puri-1.jpg" alt="Sev Puri">
+                </div>
+                <div class="card-info">
+                    <h3>Sev Puri</h3>
+                    <div class="price-rating">
+                        <p class="price">₹65</p>
+                        <div class="rating">⭐⭐⭐⭐☆</div>
+                    </div><button class="order-btn" onclick="addToCart(event, 'Sev Puri', 65)"><span>➕</span> Add to
+                        Cart</button>
+                </div>
+            </div>
+            <div class="food-card" data-category="chat">
+                <div class="card-img"><img
+                        src="https://rakskitchen.net/wp-content/uploads/2013/04/8677753810_72869e35ff_z-474x500.jpg"
+                        alt="Raj Kachori"></div>
+                <div class="card-info">
+                    <h3>Raj Kachori</h3>
+                    <div class="price-rating">
+                        <p class="price">₹120</p>
+                        <div class="rating">⭐⭐⭐⭐⭐</div>
+                    </div><button class="order-btn" onclick="addToCart(event, 'Raj Kachori', 120)"><span>➕</span>
+                        Add to
+                        Cart</button>
+                </div>
+            </div>
+            <div class="food-card" data-category="chat">
+                <div class="card-img"><img
+                        src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTqS2oso5KCj5N6nFxG3pNR30wB2F9RB3b7Qg&s"
+                        alt="aththo"></div>
+                <div class="card-info">
+                    <h3>Aththo</h3>
+                    <div class="price-rating">
+                        <p class="price">₹80</p>
+                        <div class="rating">⭐⭐⭐⭐⭐</div>
+                    </div><button class="order-btn" onclick="addToCart(event, 'Aththo', 80)"><span>➕</span> Add to
+                        Cart</button>
+                </div>
+            </div>
+            <div class="food-card" data-category="chat">
+                <div class="card-img"><img
+                        src="https://i.ytimg.com/vi/DXfuGuD8D9o/hq720.jpg?sqp=-oaymwEhCK4FEIIDSFryq4qpAxMIARUAAAAAGAElAADIQj0AgKJD&rs=AOn4CLCDdwld9OCDs-D9RbhPxcFJPW2dCA"
+                        alt="Bread Pakoda"></div>
+                <div class="card-info">
+                    <h3>Bread Pakoda</h3>
+                    <div class="price-rating">
+                        <p class="price">₹45</p>
+                        <div class="rating">⭐⭐⭐⭐☆</div>
+                    </div><button class="order-btn" onclick="addToCart(event, 'Bread Pakoda', 45)"><span>➕</span>
+                        Add to
+                        Cart</button>
+                </div>
+            </div>
+
+            <!-- DRINKS SECTION -->
+            <div class="category-header" data-category="drinks"><span>🥤</span> Drinks</div>
+            <div class="food-card" data-category="drinks">
+                <div class="card-img"><img
+                        src="https://www.shutterstock.com/image-photo/studio-shot-photo-floating-can-260nw-2515479259.jpg"
+                        alt="Pepsi Cola">
+                </div>
+                <div class="card-info">
+                    <h3>Pepsi Cola</h3>
+                    <div class="price-rating">
+                        <p class="price">₹45</p>
+                        <div class="rating">⭐⭐⭐⭐⭐</div>
+                    </div><button class="order-btn" onclick="addToCart(event, 'Pepsi Cola', 45)"><span>➕</span> Add
+                        to
+                        Cart</button>
+                </div>
+            </div>
+            <div class="food-card" data-category="drinks">
+                <div class="card-img"><img
+                        src="https://t4.ftcdn.net/jpg/02/84/65/61/360_F_284656117_sPF8gVWaX627bq5qKrlrvCz1eFfowdBf.jpg"
+                        alt="cola drink"></div>
+                <div class="card-info">
+                    <h3>Cola Drink</h3>
+                    <div class="price-rating">
+                        <p class="price">₹50</p>
+                        <div class="rating">⭐⭐⭐⭐☆</div>
+                    </div><button class="order-btn" onclick="addToCart(event, 'Cola', 50)"><span>➕</span> Add to
+                        Cart</button>
+                </div>
+            </div>
+            <div class="food-card" data-category="drinks">
+                <div class="card-img"><img
+                        src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTuazfsfSrIMNCDcpH7wQqQsrTVS-wS-A7E2Q&s"
+                        alt="Mango Lassi"></div>
+                <div class="card-info">
+                    <h3>Mango Lassi</h3>
+                    <div class="price-rating">
+                        <p class="price">₹90</p>
+                        <div class="rating">⭐⭐⭐⭐⭐</div>
+                    </div><button class="order-btn" onclick="addToCart(event, 'Mango Lassi', 90)"><span>➕</span> Add
+                        to
+                        Cart</button>
+                </div>
+            </div>
+            <div class="food-card" data-category="drinks">
+                <div class="card-img"><img
+                        src="https://images.unsplash.com/photo-1530373239216-42518e6b4063?fm=jpg&q=60&w=3000&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxzZWFyY2h8Mnx8Y29sZCUyMGNvZmZlZXxlbnwwfHwwfHx8MA%3D%3D"
+                        alt="Cold Coffee"></div>
+                <div class="card-info">
+                    <h3>Cold Coffee</h3>
+                    <div class="price-rating">
+                        <p class="price">₹120</p>
+                        <div class="rating">⭐⭐⭐⭐⭐</div>
+                    </div><button class="order-btn" onclick="addToCart(event, 'Cold Coffee', 120)"><span>➕</span>
+                        Add to
+                        Cart</button>
+                </div>
+            </div>
+            <div class="food-card" data-category="drinks">
+                <div class="card-img"><img
+                        src="https://img.freepik.com/free-photo/glass-orange-juice-placed-wood_1150-9659.jpg?semt=ais_rp_50_assets&w=740&q=80"
+                        alt="Orange Juice"></div>
+                <div class="card-info">
+                    <h3>Orange Juice</h3>
+                    <div class="price-rating">
+                        <p class="price">₹80</p>
+                        <div class="rating">⭐⭐⭐⭐☆</div>
+                    </div><button class="order-btn" onclick="addToCart(event, 'Orange Juice', 80)"><span>➕</span>
+                        Add to
+                        Cart</button>
+                </div>
+            </div>
+            <div class="food-card" data-category="drinks">
+                <div class="card-img"><img
+                        src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTvoLSImsmGtkSpDC78VikecfV5hpMoTzW7dw&s"
+                        alt="Lemon Tea">
+                </div>
+                <div class="card-info">
+                    <h3>Lemon Tea</h3>
+                    <div class="price-rating">
+                        <p class="price">₹60</p>
+                        <div class="rating">⭐⭐⭐⭐☆</div>
+                    </div><button class="order-btn" onclick="addToCart(event, 'Lemon Tea', 60)"><span>➕</span> Add
+                        to
+                        Cart</button>
+                </div>
+            </div>
+            <div class="food-card" data-category="drinks">
+                <div class="card-img"><img
+                        src="https://media.istockphoto.com/id/1255401209/photo/glass-with-strawberry-smoothie-or-milkshake.jpg?s=612x612&w=0&k=20&c=hgognYCh-DQ5aw9XrPyZOg8XeRctG2DK5csLCQParZs="
+                        alt="Strawberry Milkshake"></div>
+                <div class="card-info">
+                    <h3>Strawberry Milkshake</h3>
+                    <div class="price-rating">
+                        <p class="price">₹140</p>
+                        <div class="rating">⭐⭐⭐⭐⭐</div>
+                    </div><button class="order-btn"
+                        onclick="addToCart(event, 'Strawberry Milkshake', 140)"><span>➕</span> Add to Cart</button>
+                </div>
+            </div>
+            <div class="food-card" data-category="drinks">
+                <div class="card-img"><img
+                        src="https://www.sustainablecooks.com/wp-content/uploads/2018/06/Classic-Virgin-Mojito-Recipe-2.jpg"
+                        alt="Virgin Mojito"></div>
+                <div class="card-info">
+                    <h3>Virgin Mojito</h3>
+                    <div class="price-rating">
+                        <p class="price">₹150</p>
+                        <div class="rating">⭐⭐⭐⭐⭐</div>
+                    </div><button class="order-btn" onclick="addToCart(event, 'Virgin Mojito', 150)"><span>➕</span>
+                        Add
+                        to Cart</button>
+                </div>
+            </div>
+            <div class="food-card" data-category="drinks">
+                <div class="card-img"><img
+                        src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSvQkXHbqVD1iOyLV-xkRw1H7QWiiqs5qfXbw&s"
+                        alt="Fresh Lime Soda"></div>
+                <div class="card-info">
+                    <h3>Fresh Lime Soda</h3>
+                    <div class="price-rating">
+                        <p class="price">₹70</p>
+                        <div class="rating">⭐⭐⭐⭐☆</div>
+                    </div><button class="order-btn" onclick="addToCart(event, 'Fresh Lime Soda', 70)"><span>➕</span>
+                        Add
+                        to Cart</button>
+                </div>
+            </div>
+            <div class="food-card" data-category="drinks">
+                <div class="card-img"><img
+                        src="https://www.thespruceeats.com/thmb/aXBZePco3iakbaZyPC4LamgwVEI=/1500x0/filters:no_upscale():max_bytes(150000):strip_icc()/SES-badam-milk-with-cardamom-1957418-f94ebb8b20b9421ba4688cd7570d36e0.jpg"
+                        alt="Badam Milk">
+                </div>
+                <div class="card-info">
+                    <h3>Badam Milk</h3>
+                    <div class="price-rating">
+                        <p class="price">₹110</p>
+                        <div class="rating">⭐⭐⭐⭐⭐</div>
+                    </div><button class="order-btn" onclick="addToCart(event, 'Badam Milk', 110)"><span>➕</span> Add to Cart</button>
+                </div>
+            </div>
+
+        </div> <!-- end menu-list -->
+        
+        <!-- Cart Bar -->
+        <div class="cart-bar" id="cartBar" onclick="window.location.href='{% url \'order\' %}'">
+            <div class="cart-bar-info">
+                <span>🛒</span>
+                <div class="cart-bar-count" id="cartCount">0</div>
+                <span style="font-weight: 600;" id="cartTotal">₹0</span>
+            </div>
+            <div class="cart-bar-btn">View Cart</div>
+        </div>
+    </div> <!-- end menu-container -->
+
+    <script>
+        // Click Ripple Effect
+        function createClickEffect(e) {
+            const circle = document.createElement('div');
+            circle.style.position = 'absolute';
+            circle.style.left = e.clientX - 10 + 'px';
+            circle.style.top = e.clientY - 10 + 'px';
+            circle.style.width = '20px';
+            circle.style.height = '20px';
+            circle.style.background = 'rgba(255, 87, 34, 0.5)';
+            circle.style.borderRadius = '50%';
+            circle.style.pointerEvents = 'none';
+            circle.style.transform = 'scale(0)';
+            circle.style.transition = 'transform 0.5s ease, opacity 0.5s ease';
+            circle.style.zIndex = '9999';
+            document.body.appendChild(circle);
+            
+            requestAnimationFrame(() => {
+                circle.style.transform = 'scale(4)';
+                circle.style.opacity = '0';
+            });
+            
+            setTimeout(() => circle.remove(), 500);
+        }
+
+        // Filter Menu
+        function filterMenu(event, category) {
+            // Update active button
+            document.querySelectorAll('.filter-btn').forEach(btn => btn.classList.remove('active'));
+            event.currentTarget.classList.add('active');
+
+            // Find all headers and cards
+            const headers = document.querySelectorAll('.category-header');
+            const cards = document.querySelectorAll('.food-card');
+
+            if (category === 'all') {
+                headers.forEach(h => h.classList.remove('hidden'));
+                cards.forEach(c => c.classList.remove('hidden'));
+            } else {
+                headers.forEach(h => {
+                    if (h.dataset.category === category) h.classList.remove('hidden');
+                    else h.classList.add('hidden');
+                });
+                cards.forEach(c => {
+                    if (c.dataset.category === category) c.classList.remove('hidden');
+                    else c.classList.add('hidden');
+                });
+            }
+        }
+
+        // Add to Cart
+        let cartItems = 0;
+        let cartTotal = 0;
+        function addToCart(event, itemName, price) {
+            event.stopPropagation();
+            cartItems++;
+            cartTotal += price;
+            
+            const cartBar = document.getElementById('cartBar');
+            const countEl = document.getElementById('cartCount');
+            const totalEl = document.getElementById('cartTotal');
+            
+            countEl.textContent = cartItems;
+            totalEl.textContent = '₹' + cartTotal;
+            
+            if (cartItems === 1) {
+                cartBar.classList.add('visible');
+            }
+            
+            // simple bounce effect on button
+            const btn = event.currentTarget;
+            btn.style.transform = 'scale(0.9)';
+            setTimeout(() => btn.style.transform = 'none', 150);
+        }
+    </script>
+</body>
+</html>

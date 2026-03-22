@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Foodio - Sign Up</title>
+    <link rel="stylesheet" href="css/styles.css">
+</head>
+
+<body>
+
+    <!-- NAVBAR -->
+    <nav class="nav">
+        <h1 class="logo" onclick="window.location.href='index.html'">food<span>io</span></h1>
+
+        <ul class="nav-links">
+            <li><a href="index.html">Home</a></li>
+            <li><a href="menu.html">Menu</a></li>
+            <li><a href="login.html">Login</a></li>
+            <li><a href="signup.html" style="color: var(--primary);">Signup</a></li>
+        </ul>
+    </nav>
+
+    <div class="auth-container">
+        <div class="glass-box">
+            <h2>Create Account</h2>
+            <form action="login.html" method="GET">
+                <div class="form-group">
+                    <label>Full Name</label>
+                    <input type="text" id="signupName" class="glass-input" placeholder="Enter your full name" required>
+                </div>
+                <div class="form-group">
+                    <label>Email Address</label>
+                    <input type="email" class="glass-input" placeholder="Enter your email" required>
+                </div>
+                <div class="form-group">
+                    <label>Password</label>
+                    <input type="password" class="glass-input" placeholder="Create a password" required>
+                </div>
+                <div class="form-group">
+                    <label>Confirm Password</label>
+                    <input type="password" class="glass-input" placeholder="Confirm your password" required>
+                </div>
+                <button type="button" class="primary-btn" onclick="handleSignup()">Create Account</button>
+            </form>
+            <script>
+                function handleSignup() {
+                    const name = document.getElementById('signupName').value.trim();
+                    if (!name) {
+                        alert('Please enter your full name');
+                        return;
+                    }
+                    localStorage.setItem('foodio_user', name);
+                    window.location.href = 'login.html';
+                }
+            </script>
+            <div class="auth-links">
+                <p>Already have an account? <a href="login.html">Sign In</a></p>
+            </div>
+        </div>
+    </div>
+
+</body>
+</html>

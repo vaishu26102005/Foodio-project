@@ -1,0 +1,500 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Foodio - Payment</title>
+    <link rel="stylesheet" href="css/styles.css">
+    <style>
+        .payment-wrapper {
+            padding: 80px 5%;
+            min-height: calc(100vh - 80px);
+            background: radial-gradient(circle at top left, #1a1a2e 0%, #050505 100%) !important;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            box-sizing: border-box;
+        }
+
+        .payment-box {
+            background: var(--card-bg);
+            border: 1px solid var(--glass-border);
+            border-radius: 24px;
+            padding: 40px;
+            width: 100%;
+            max-width: 500px;
+            backdrop-filter: blur(15px);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.6);
+            animation: fadeInDown 0.8s ease backwards;
+        }
+
+        .payment-header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .payment-header h2 {
+            font-size: 2.2rem;
+            color: #fff;
+            margin-bottom: 10px;
+            font-weight: 800;
+        }
+
+        .payment-header p {
+            color: #94a3b8;
+            font-size: 1rem;
+        }
+
+        .payment-method {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background: var(--glass);
+            border: 1px solid var(--glass-border);
+            border-radius: 16px;
+            padding: 20px;
+            margin-bottom: 15px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .payment-method:hover, .payment-method.active {
+            border-color: var(--primary);
+            background: rgba(255, 87, 34, 0.1);
+            transform: translateY(-2px);
+        }
+
+        .payment-method-info {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            color: #fff;
+            font-weight: 600;
+            font-size: 1.1rem;
+        }
+        
+        .payment-icon {
+            font-size: 1.5rem;
+        }
+
+        .radio-circle {
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            border: 2px solid #fff;
+            position: relative;
+        }
+
+        .payment-method.active .radio-circle::after {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 10px;
+            height: 10px;
+            background: var(--primary);
+            border-radius: 50%;
+        }
+
+        .qr-code-section {
+            display: none;
+            text-align: center;
+            padding: 20px;
+            background: var(--glass);
+            border-radius: 16px;
+            margin-bottom: 20px;
+            border: 1px solid var(--glass-border);
+            animation: fadeInUp 0.5s ease;
+        }
+
+        .qr-code-section.visible {
+            display: block;
+        }
+
+        .qr-image {
+            width: 180px;
+            height: 180px;
+            background: #fff;
+            border-radius: 12px;
+            margin: 0 auto 15px;
+            padding: 10px;
+        }
+
+        .qr-image img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+        }
+        
+        @media (max-width: 480px) {
+            .payment-box {
+                padding: 20px;
+            }
+        }
+
+        /* Transaction Overlay */
+        .txn-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.9);
+            backdrop-filter: blur(10px);
+            z-index: 2000;
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            color: #fff;
+            text-align: center;
+        }
+
+        .txn-overlay.visible {
+            display: flex;
+        }
+
+        .loader-ring {
+            width: 80px;
+            height: 80px;
+            border: 5px solid var(--glass-border);
+            border-top: 5px solid var(--primary);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin-bottom: 30px;
+        }
+
+        .success-checkmark {
+            display: none;
+            width: 100px;
+            height: 100px;
+            background: #4CAF50;
+            color: white;
+            border-radius: 50%;
+            align-items: center;
+            justify-content: center;
+            font-size: 3rem;
+            margin-bottom: 30px;
+            box-shadow: 0 0 30px rgba(76, 175, 80, 0.5);
+            animation: popIn 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        /* UPI PIN Modal */
+        .pin-modal {
+            background: #fff;
+            color: #1a1a2e;
+            padding: 30px;
+            border-radius: 24px;
+            width: 90%;
+            max-width: 320px;
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+        }
+
+        .pin-dots {
+            display: flex;
+            gap: 15px;
+            margin: 25px 0;
+        }
+
+        .dot {
+            width: 15px;
+            height: 15px;
+            border: 2px solid #ccc;
+            border-radius: 50%;
+            transition: all 0.2s;
+        }
+
+        .dot.filled {
+            background: #1a1a2e;
+            border-color: #1a1a2e;
+        }
+
+        /* Scanning Animation */
+        .qr-scan-container {
+            position: relative;
+            display: inline-block;
+        }
+
+        .scan-beam {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 4px;
+            background: var(--primary);
+            box-shadow: 0 0 15px var(--primary);
+            animation: scan 2s linear infinite;
+            display: none;
+        }
+
+        @keyframes scan {
+            0% { top: 0%; }
+            100% { top: 100%; }
+        }
+
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+        @keyframes popIn { from { transform: scale(0); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+    </style>
+</head>
+
+<body>
+
+    <!-- NAVBAR -->
+    <nav class="nav">
+        <div class="nav-left">
+            <h1 class="logo" onclick="window.location.href='index.html'">food<span>io</span></h1>
+            <div id="leftProfileContainer"></div>
+        </div>
+
+        <ul class="nav-links" id="navLinks">
+            <!-- Dynamic content will be injected here -->
+        </ul>
+    </nav>
+
+    <div class="txn-overlay" id="txnOverlay">
+        <div class="loader-ring" id="txnLoader" style="display: none;"></div>
+        <div class="success-checkmark" id="txnSuccess">✓</div>
+        <h3 id="txnStatus" style="font-size: 1.5rem; font-weight: 700; display: none;">Processing...</h3>
+        <p id="txnSubtext" style="color: #94a3b8; margin-top: 10px; display: none;">Checking with your bank</p>
+        <button class="primary-btn" id="btnCloseTxn" style="display: none; margin-top: 30px; width: 200px;" onclick="closeTxn()">Continue</button>
+    </div>
+
+    <div class="payment-wrapper">
+        <div class="payment-box">
+            <div class="payment-header">
+                <h2>Choose Payment</h2>
+                <p>Complete your payment of <strong style="color: var(--primary);">₹512</strong></p>
+            </div>
+
+            <!-- PAYMENT OPTIONS -->
+            <div class="payment-options">
+                
+                <!-- GPay -->
+                <div class="payment-method" onclick="selectPayment(this, false)">
+                    <div class="payment-method-info">
+                        <span class="payment-icon">📱</span> GPay
+                    </div>
+                    <div class="radio-circle"></div>
+                </div>
+
+                <!-- PhonePe -->
+                <div class="payment-method" onclick="selectPayment(this, false)">
+                    <div class="payment-method-info">
+                        <span class="payment-icon">🟣</span> PhonePe
+                    </div>
+                    <div class="radio-circle"></div>
+                </div>
+
+                <!-- QR Code -->
+                <div class="payment-method" onclick="selectPayment(this, true)">
+                    <div class="payment-method-info">
+                        <span class="payment-icon">▤</span> Scan QR Code
+                    </div>
+                    <div class="radio-circle"></div>
+                </div>
+
+                <!-- Expanding QR Section -->
+                <div class="qr-code-section" id="qrSection">
+                    <p style="color: #94a3b8; font-size: 0.9rem; margin-bottom: 5px;">Scan to pay with any UPI app</p>
+                    <p style="color: #fff; font-weight: bold; margin-bottom: 10px;">Vaishu Bala<br><span style="font-size: 0.8rem; font-weight: normal; color: #94a3b8;">balavaishu76@okhdfcbank</span></p>
+                    <div class="qr-scan-container">
+                        <div class="scan-beam" id="scanBeam"></div>
+                        <div class="qr-image">
+                            <img src="https://api.qrserver.com/v1/create-qr-code/?size=180x180&data=upi://pay?pa=balavaishu76@okhdfcbank&pn=Vaishu%20Bala&am=512&cu=INR" alt="QR Code">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Cash on Delivery -->
+                <div class="payment-method active" onclick="selectPayment(this, false)">
+                    <div class="payment-method-info">
+                        <span class="payment-icon">💵</span> Cash on Delivery
+                    </div>
+                    <div class="radio-circle"></div>
+                </div>
+
+            </div>
+
+            <button class="primary-btn" id="payBtn" style="margin-top: 20px; width: 100%; background: #4CAF50; display: none;" onclick="handleDigitalPayment()">Pay Now</button>
+            <button class="primary-btn" id="confirmBtn" style="margin-top: 20px; width: 100%;" onclick="confirmOrder()">Confirm Order</button>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const userName = localStorage.getItem('foodio_user');
+            const navLinks = document.getElementById('navLinks');
+            const leftProfile = document.getElementById('leftProfileContainer');
+            
+            navLinks.innerHTML = `
+                <li><a href="index.html">Home</a></li>
+                <li><a href="menu.html">Menu</a></li>
+                <li><a href="cart.html">Cart</a></li>
+            `;
+
+            if (userName) {
+                leftProfile.innerHTML = `
+                    <div class="user-profile-btn">
+                        <div class="avatar-circle">${userName.charAt(0)}</div>
+                        <span class="user-name">${userName}</span>
+                    </div>
+                `;
+                
+                const logoutLi = document.createElement('li');
+                logoutLi.innerHTML = `<a href="javascript:void(0)" onclick="logout()">Logout</a>`;
+                navLinks.appendChild(logoutLi);
+            } else {
+                leftProfile.innerHTML = `<div class="guest-avatar">👤 Guest</div>`;
+                const authLi = document.createElement('li');
+                authLi.style.display = 'flex';
+                authLi.style.gap = '30px';
+                authLi.innerHTML = `
+                    <a href="login.html">Login</a>
+                    <a href="signup.html">Sign Up</a>
+                `;
+                navLinks.appendChild(authLi);
+            }
+        });
+
+        function logout() {
+            localStorage.removeItem('foodio_user');
+            window.location.href = 'login.html';
+        }
+
+        let isPaid = false;
+        let selectedMethod = 'Cash on Delivery';
+
+        function selectPayment(element, showQR) {
+            document.querySelectorAll('.payment-method').forEach(el => el.classList.remove('active'));
+            element.classList.add('active');
+
+            const qrSection = document.getElementById('qrSection');
+            if (showQR) qrSection.classList.add('visible');
+            else qrSection.classList.remove('visible');
+            
+            isPaid = false;
+            const confirmBtn = document.getElementById('confirmBtn');
+            const payBtn = document.getElementById('payBtn');
+            selectedMethod = element.querySelector('.payment-method-info').textContent.trim().replace(/📱|🟣|▤|💵/g, '').trim();
+            
+            if (selectedMethod === 'Cash on Delivery') {
+                confirmBtn.style.display = 'block';
+                payBtn.style.display = 'none';
+                confirmBtn.textContent = 'Confirm Order';
+                confirmBtn.style.background = 'linear-gradient(45deg, var(--primary), var(--primary-glow))';
+            } else {
+                confirmBtn.style.display = 'none';
+                payBtn.style.display = 'block';
+                payBtn.textContent = `Pay ₹512 with ${selectedMethod}`;
+            }
+        }
+
+        function handleDigitalPayment() {
+            if (isPaid) return;
+            
+            if (selectedMethod === 'Scan QR Code') {
+                startScannerSimulation();
+            } else {
+                startUPISimulation();
+            }
+        }
+
+        function confirmOrder() {
+            // ONLY CALLED FOR COD
+            finalizeOrder('COD');
+        }
+
+        function finalizeOrder(method) {
+            // CLEAR CART - THE MOMENT ORDER IS PLACED
+            localStorage.removeItem('foodio_cart');
+            
+            // REDIRECT TO TRACKER
+            window.location.href = `order-confirmation.html?method=${encodeURIComponent(method)}`;
+        }
+
+        function startUPISimulation() {
+            const overlay = document.getElementById('txnOverlay');
+            overlay.classList.add('visible');
+            showTransactionSuccess();
+        }
+
+        function startScannerSimulation() {
+            const beam = document.getElementById('scanBeam');
+            const btn = document.getElementById('confirmBtn');
+            const status = document.createElement('div');
+            status.id = 'scanStatus';
+            status.style.color = 'var(--primary)';
+            status.style.marginTop = '10px';
+            status.textContent = 'Scanning... Keep page open';
+            
+            beam.style.display = 'block';
+            beam.parentNode.appendChild(status);
+            btn.disabled = true;
+            btn.style.opacity = '0.5';
+
+            setTimeout(() => {
+                beam.style.display = 'none';
+                status.textContent = '✓ Scan Captured. Handshaking...';
+                
+                setTimeout(() => {
+                    document.getElementById('txnOverlay').classList.add('visible');
+                    showTransactionSuccess();
+                    status.remove();
+                    btn.disabled = false;
+                    btn.style.opacity = '1';
+                }, 1500);
+            }, 3000);
+        }
+
+        function showTransactionSuccess() {
+            const loader = document.getElementById('txnLoader');
+            const success = document.getElementById('txnSuccess');
+            const statusLabels = document.getElementById('txnStatus');
+            const subtext = document.getElementById('txnSubtext');
+            const closeBtn = document.getElementById('btnCloseTxn');
+
+            loader.style.display = 'block';
+            statusLabels.style.display = 'block';
+            subtext.style.display = 'block';
+            
+            statusLabels.textContent = 'Verifying with Bank...';
+
+            setTimeout(() => {
+                loader.style.display = 'none';
+                success.style.display = 'flex';
+                statusLabels.textContent = 'Transaction Successful!';
+                statusLabels.style.color = '#4CAF50';
+                subtext.textContent = 'Order Verified. Redirecting...';
+                isPaid = true;
+                
+                // AUTOMATIC REDIRECT AFTER SUCCESS
+                setTimeout(() => {
+                    finalizeOrder(selectedMethod);
+                }, 2000);
+            }, 2500);
+        }
+
+        function closeTxn() {
+            document.getElementById('txnOverlay').classList.remove('visible');
+            document.getElementById('txnSuccess').style.display = 'none';
+            document.getElementById('txnStatus').style.display = 'none';
+            document.getElementById('txnSubtext').style.display = 'none';
+            document.getElementById('btnCloseTxn').style.display = 'none';
+
+            // SWAP BUTTONS: Hide Pay, Show Confirm
+            const payBtn = document.getElementById('payBtn');
+            const confirmBtn = document.getElementById('confirmBtn');
+            
+            payBtn.style.display = 'none';
+            confirmBtn.style.display = 'block';
+            confirmBtn.textContent = 'Confirm Order';
+            confirmBtn.style.background = 'linear-gradient(45deg, var(--primary), var(--primary-glow))';
+        }
+    </script>
+</body>
+</html>

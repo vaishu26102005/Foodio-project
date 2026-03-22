@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Foodio - Home</title>
+    <link rel="stylesheet" href="css/styles.css">
+    <style>
+        .hero {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 80px 5%;
+            min-height: calc(100vh - 80px);
+            background: radial-gradient(circle at top right, #1a1a2e 0%, #050505 100%) !important;
+            box-sizing: border-box;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .hero-text {
+            flex: 1;
+            max-width: 600px;
+            animation: fadeInDown 1s ease backwards;
+            z-index: 2;
+        }
+
+        .hero-text h1 {
+            font-size: 4.5rem;
+            color: #fff;
+            margin-bottom: 20px;
+            font-weight: 800;
+            line-height: 1.1;
+            letter-spacing: -2px;
+        }
+
+        .hero-text h1 span {
+            background: linear-gradient(45deg, #fff, var(--primary));
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .hero-text p {
+            font-size: 1.25rem;
+            color: #94a3b8;
+            margin-bottom: 40px;
+            line-height: 1.6;
+        }
+
+        .hero-image {
+            flex: 1;
+            display: flex;
+            justify-content: flex-end;
+            animation: fadeInUp 1s ease 0.3s backwards;
+            position: relative;
+            z-index: 2;
+        }
+
+        .hero-image img {
+            width: 500px;
+            height: 500px;
+            border-radius: 50%;
+            box-shadow: 0 30px 60px rgba(0, 0, 0, 0.8), 0 0 50px rgba(255, 87, 34, 0.2);
+            object-fit: cover;
+            transition: transform 0.5s ease;
+        }
+
+        .hero-image img:hover {
+            transform: scale(1.05) rotate(5deg);
+        }
+
+        .features {
+            padding: 80px 5%;
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 40px;
+            background: #050505;
+            position: relative;
+            z-index: 5;
+        }
+
+        .feature-card {
+            background: var(--card-bg);
+            border: 1px solid var(--glass-border);
+            border-radius: 20px;
+            padding: 40px 30px;
+            text-align: center;
+            backdrop-filter: blur(15px);
+            transition: all 0.4s ease;
+            animation: cardStagger 0.6s ease backwards;
+        }
+
+        .feature-card:hover {
+            transform: translateY(-10px);
+            border-color: var(--primary);
+            box-shadow: var(--radium-glow);
+        }
+
+        .feature-icon {
+            font-size: 3.5rem;
+            margin-bottom: 20px;
+        }
+
+        .feature-card h3 {
+            font-size: 1.5rem;
+            color: #fff;
+            margin-bottom: 15px;
+        }
+
+        .feature-card p {
+            color: #94a3b8;
+            font-size: 1rem;
+            line-height: 1.5;
+        }
+        
+        @media (max-width: 968px) {
+            .hero {
+                flex-direction: column;
+                text-align: center;
+                padding-top: 40px;
+            }
+            .hero-text {
+                margin-bottom: 50px;
+            }
+            .hero-text h1 {
+                font-size: 3.5rem;
+            }
+            .hero-image {
+                justify-content: center;
+            }
+            .hero-image img {
+                width: 300px;
+                height: 300px;
+            }
+            .features {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- NAVBAR -->
+    <nav class="nav">
+        <div class="nav-left">
+            <h1 class="logo" onclick="window.location.href='index.html'">food<span>io</span></h1>
+            <div id="leftProfileContainer"></div>
+        </div>
+
+        <ul class="nav-links" id="navLinks">
+            <!-- Dynamic content will be injected here -->
+        </ul>
+    </nav>
+
+    <!-- HERO SECTION -->
+    <div class="hero">
+        <div class="hero-text">
+            <h1>Savor Every <span>Bite</span></h1>
+            <p>Experience the finest culinary delights delivered straight to your door. From mouth-watering fast food to exotic biryanis, your next favorite meal is just a click away.</p>
+            <div style="margin-bottom: 30px;">
+                <button class="primary-btn" style="width: 200px;" onclick="window.location.href='menu.html'">Explore Menu ➔</button>
+            </div>
+            
+            <div style="background: var(--glass); border: 1px solid var(--glass-border); padding: 20px 25px; border-radius: 16px; display: inline-block; animation: fadeInUp 1s ease 0.5s backwards; text-align: left; box-shadow: 0 10px 30px rgba(0,0,0,0.5);">
+                <h4 style="color: var(--primary); margin: 0 0 10px 0; font-size: 1.2rem; letter-spacing: 0.5px;">📍 Our Flagship Restaurant</h4>
+                <p style="margin: 0; font-size: 1.05rem; color: #e2e8f0; line-height: 1.6;">
+                    No. 45, Ground Floor, Foodio Grand Complex<br>
+                    Besant Avenue Road, Adyar<br>
+                    Chennai, Tamil Nadu - 600020<br>
+                    <span style="color: #94a3b8; font-size: 0.95rem; display: block; margin-top: 8px;">📞 +91 98765 43210 &nbsp; | &nbsp; ✉️ hello@foodio.com</span>
+                </p>
+            </div>
+        </div>
+        <div class="hero-image">
+            <img src="https://images.unsplash.com/photo-1544025162-83b34ddb446a?q=80&w=2080&auto=format&fit=crop" alt="Delicious Food">
+        </div>
+    </div>
+
+    <!-- FEATURES / STATS -->
+    <div class="features">
+        <div class="feature-card" style="animation-delay: 0.1s;">
+            <div class="feature-icon">⭐</div>
+            <h3>4.9/5 Overall Rating</h3>
+            <p>Consistently rated as excellent by over 10,000+ satisfied food lovers across Chennai.</p>
+        </div>
+        <div class="feature-card" style="animation-delay: 0.2s;">
+            <div class="feature-icon">🍽️</div>
+            <h3>100+ Unique Dishes</h3>
+            <p>Explore a massive variety of mouth-watering dishes crafted by our expert master chefs.</p>
+        </div>
+        <div class="feature-card" style="animation-delay: 0.3s;">
+            <div class="feature-icon">🎉</div>
+            <h3>50,000+ Customers</h3>
+            <p>Join the thousands of happy customers who have made Foodio their go-to dining choice.</p>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const userName = localStorage.getItem('foodio_user');
+            const navLinks = document.getElementById('navLinks');
+            const leftProfile = document.getElementById('leftProfileContainer');
+            
+            navLinks.innerHTML = `
+                <li><a href="index.html" style="color: ${window.location.pathname.endsWith('index.html') || window.location.pathname === '/' ? 'var(--primary)' : '#fff'}">Home</a></li>
+                <li><a href="menu.html">Menu</a></li>
+            `;
+
+            if (userName) {
+                // Profile on the LEFT (after logo)
+                leftProfile.innerHTML = `
+                    <div class="user-profile-btn">
+                        <div class="avatar-circle">${userName.charAt(0)}</div>
+                        <span class="user-name">${userName}</span>
+                    </div>
+                `;
+                
+                // Logout on the RIGHT
+                const logoutLi = document.createElement('li');
+                logoutLi.innerHTML = `
+                    <a href="javascript:void(0)" onclick="logout()">Logout</a>
+                `;
+                navLinks.appendChild(logoutLi);
+            } else {
+                // Guest Profile on the LEFT
+                leftProfile.innerHTML = `
+                    <div class="guest-avatar">👤</div>
+                `;
+                
+                // Login/Signup on the RIGHT
+                const authLi = document.createElement('li');
+                authLi.style.display = 'flex';
+                authLi.style.gap = '30px';
+                authLi.innerHTML = `
+                    <a href="login.html">Login</a>
+                    <a href="signup.html">Sign Up</a>
+                `;
+                navLinks.appendChild(authLi);
+            }
+        });
+
+        function logout() {
+            localStorage.removeItem('foodio_user');
+            window.location.href = 'login.html';
+        }
+    </script>
+</body>
+</html>
